@@ -1,0 +1,31 @@
+name: Compilar PS3
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/ps3dev/ps3dev:latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Compilar EBOOT e SELF
+        run: |
+          export PS3DEV=/usr/local/ps3dev
+          export PSL1GHT=$PS3DEV
+          export PATH=$PATH:$PS3DEV/bin:$PS3DEV/ppu/bin:$PS3DEV/spu/bin
+          make
+
+      - name: Enviar arquivo compilado
+        uses: actions/upload-artifact@v4
+        with:
+          name: eco-do-abismo-ps3
+          path: |
+            eco_do_abismo_ps3.self
+            eco_do_abismo_ps3.elf

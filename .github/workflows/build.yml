@@ -8,12 +8,28 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: ps3dev/psl1ght:latest
 
     steps:
       - name: Baixar código do repositório
         uses: actions/checkout@v4
+
+      - name: Instalar dependências
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake bison flex gcc g++ make texinfo \
+            libncurses5-dev patch subversion wget zlib1g-dev libelf-dev python3 \
+            libssl-dev libgmp-dev libmpfr-dev libmpc-dev pkg-config git
+
+      - name: Instalar PS3Toolchain e PSL1GHT
+        run: |
+          export PS3DEV=/usr/local/ps3dev
+          export PSL1GHT=$PS3DEV
+          export PATH=$PATH:$PS3DEV/bin:$PS3DEV/ppu/bin:$PS3DEV/spu/bin
+          sudo mkdir -p $PS3DEV
+          sudo chown $USER:$USER $PS3DEV
+          git clone https://github.com/ps3dev/ps3toolchain.git
+          cd ps3toolchain
+          ./toolchain.sh
 
       - name: Compilar EBOOT e SELF
         run: |
